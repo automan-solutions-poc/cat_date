@@ -1,0 +1,6 @@
+{
+  "name": "Purr-fect Date Planner 🐾",
+  "description": "A beautiful, playful cat-themed single-page app for planning a sweet date, featuring step-by-step custom wizard choices, calendar integrations, and micro-interactions.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
