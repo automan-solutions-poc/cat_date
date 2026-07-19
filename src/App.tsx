@@ -88,6 +88,62 @@ export default function App() {
     });
   };
 
+  // Format helpers for WhatsApp message
+  const getReadableDate = (dateStr: string) => {
+    if (!dateStr) return 'Not selected';
+    const [year, month, day] = dateStr.split('-');
+    const dateObj = new Date(Number(year), Number(month) - 1, Number(day));
+    return dateObj.toLocaleDateString('en-US', {
+      weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+    });
+  };
+
+  const getReadableTime = (period: TimePeriod, customTime: string) => {
+    if (period === 'morning') return 'Morning (10:00 AM)';
+    if (period === 'afternoon') return 'Afternoon (2:00 PM)';
+    if (period === 'evening') return 'Evening (7:00 PM)';
+    if (period === 'custom' && customTime) {
+      const [hrs, mins] = customTime.split(':').map(Number);
+      const isPm = hrs >= 12;
+      return `${hrs % 12 || 12}:${String(mins).padStart(2, '0')} ${isPm ? 'PM' : 'AM'}`;
+    }
+    return 'Not selected';
+  };
+
+  const getActivityName = (activity: DateActivity | null) => {
+    switch (activity) {
+      case 'coffee': return 'Coffee Date ☕';
+      case 'dinner': return 'Dinner Date 🍝';
+      case 'movie': return 'Movie Cinema 🎬';
+      case 'walk': return 'Nature Walk 🌳';
+      case 'ice_cream': return 'Ice Cream Treat 🍦';
+      case 'surprise': return 'Mystery Surprise 🎁';
+      default: return 'Adventure 🐾';
+    }
+  };
+
+  const handleConfirm = () => {
+    const dateStr = getReadableDate(state.date);
+    const timeStr = getReadableTime(state.timePeriod, state.customTime);
+    const activityStr = getActivityName(state.activity);
+    const locationStr = state.location || 'To be decided together 🐾';
+
+    const message = [
+      'Our date is confirmed! 🐾💕',
+      '',
+      `📅 Date: ${dateStr}`,
+      `⏰ Time: ${timeStr}`,
+      `🎯 Activity: ${activityStr}`,
+      `📍 Location: ${locationStr}`,
+      '',
+      "Can't wait to see you! 😻✨"
+    ].join('\n');
+
+    window.open(`https://wa.me/919405492147?text=${encodeURIComponent(message)}`, '_blank');
+
+    updateState({ step: 6, isConfirmed: true });
+  };
+
   // Sound toggle meow cue
   const toggleMute = () => {
     const nextMuted = !state.muteAudio;
@@ -222,7 +278,7 @@ export default function App() {
             <ConfirmationScreen
               state={state}
               onModify={() => updateState({ step: 1 })} // Return to choose date to re-cycle
-              onConfirm={() => updateState({ step: 6, isConfirmed: true })}
+              onConfirm={handleConfirm}
               muteAudio={state.muteAudio}
             />
           )}
